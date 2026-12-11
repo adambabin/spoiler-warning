@@ -77,6 +77,12 @@ export function safeTitle(text: string | null | undefined): string | null {
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
+function logo(t: any): string | null {
+  // Scoreboards give `logo`; the teams list gives `logos` (default first).
+  const href = typeof t.logo === 'string' ? t.logo : Array.isArray(t.logos) ? t.logos[0]?.href : null;
+  return typeof href === 'string' && href.startsWith('https://') ? href : null;
+}
+
 function team(league: League, c: any): TeamOut | null {
   const t = c?.team;
   if (!t || !t.id || Number(t.id) <= 0 || !t.displayName) return null;
@@ -89,7 +95,7 @@ function team(league: League, c: any): TeamOut | null {
     name: String(t.displayName),
     short_name: t.shortDisplayName ? String(t.shortDisplayName) : null,
     abbrev: t.abbreviation ? String(t.abbreviation) : null,
-    logo_url: typeof t.logo === 'string' && t.logo.startsWith('https://') ? t.logo : null,
+    logo_url: logo(t),
     color: typeof t.color === 'string' && /^[0-9a-f]{6}$/i.test(t.color) ? t.color.toLowerCase() : null,
   };
 }
@@ -242,4 +248,22 @@ export function normalizeScoreboard(league: League, body: any): GameOut[] {
     if (g) out.push(g);
   }
   return out;
+}
+
+/**
+ * Reads a league's full team list (`/teams`), so teams can be found and starred in the
+ * off-season. Only the identity fields of TeamOut are kept: never records or standings.
+ */
+export function normalizeTeams(league: League, body: any): TeamOut[] {
+  const out = new Map<string, TeamOut>();
+  for (const s of body?.sports ?? []) {
+    for (const l of s?.leagues ?? []) {
+      for (const entry of l?.teams ?? []) {
+        if (entry?.team?.isActive === false) continue;
+        const t = team(league, entry);
+        if (t) out.set(t.id, t);
+      }
+    }
+  }
+  return [...out.values()];
 }

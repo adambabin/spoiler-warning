@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import samples from './fixtures/espn-samples.json';
-import { normalizeEvent, roundFromText, safeTitle, type GameOut } from '../supabase/functions/sync/normalize.ts';
+import { normalizeEvent, normalizeTeams, roundFromText, safeTitle, type GameOut } from '../supabase/functions/sync/normalize.ts';
 
 const LEAGUES: Record<string, { id: string; sport: string; short_name: string }> = {
   nfl: { id: 'nfl', sport: 'football', short_name: 'NFL' },
@@ -232,5 +232,30 @@ describe('college filter', () => {
   it('features only ranked teams in the regular season', () => {
     const reg = all.filter((x) => x.file === 'espn/basketball_mens-college-basketball.json').map((x) => x.game);
     expect(reg.some((g: GameOut) => !g.featured)).toBe(true);
+  });
+});
+
+describe('team lists', () => {
+  const body = {
+    sports: [{ leagues: [{ teams: [
+      { team: { id: '29', displayName: 'Arizona Diamondbacks', shortDisplayName: 'Diamondbacks', abbreviation: 'ARI',
+        color: 'AA182C', logos: [{ href: 'https://a.espncdn.com/i/teamlogos/mlb/500/ari.png' }],
+        record: { items: [{ summary: '80-82' }] } } },
+      { team: { id: '99', displayName: 'Old Club', isActive: false } },
+      { team: { id: '-1', displayName: 'TBD' } },
+    ] }] }],
+  };
+
+  it('keeps identity fields only, for active teams', () => {
+    const teams = normalizeTeams(LEAGUES.mlb, body);
+    expect(teams).toEqual([{
+      id: 'mlb:29', league_id: 'mlb', name: 'Arizona Diamondbacks', short_name: 'Diamondbacks', abbrev: 'ARI',
+      logo_url: 'https://a.espncdn.com/i/teamlogos/mlb/500/ari.png', color: 'aa182c',
+    }]);
+  });
+
+  it('uses the same team ids as the scoreboard', () => {
+    expect(normalizeTeams(LEAGUES.epl, { sports: [{ leagues: [{ teams: [{ team: { id: '359', displayName: 'Arsenal' } }] }] }] })[0].id)
+      .toBe('soccer:359');
   });
 });

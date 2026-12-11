@@ -3,6 +3,7 @@
 //
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... npm run sync -- schedule
 //   ... npm run sync -- live
+//   ... npm run sync -- teams                   (every league's full team list)
 //   ... npm run sync -- schedule nfl,nba        (only some leagues)
 
 import { createClient } from '@supabase/supabase-js';
@@ -14,7 +15,8 @@ if (!url || !key) {
   console.error('Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.');
   process.exit(1);
 }
-const mode = process.argv[2] === 'live' ? 'live' : 'schedule';
+const arg = process.argv[2];
+const mode = arg === 'live' || arg === 'teams' ? arg : 'schedule';
 const only = process.argv[3]?.split(',');
 
 const db = createClient(url, key, { auth: { persistSession: false } });

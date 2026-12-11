@@ -1,12 +1,14 @@
 // Sync logic shared by the Edge Function (Deno) and local scripts/tests (Node).
 
-import { normalizeScoreboard, type GameOut, type League } from './normalize.ts';
+import { normalizeScoreboard, normalizeTeams, type GameOut, type League, type TeamOut } from './normalize.ts';
 
 export type LeagueRow = League & { espn_path: string; espn_params: string };
 
 export type SyncDeps = {
   fetchJson: (url: string) => Promise<any>;
   ingest: (payload: { games: GameOut[]; windows: Window[] }) => Promise<unknown>;
+  /** Stores a league's full team list. Optional: without it, team lists are not synced. */
+  ingestTeams?: (teams: TeamOut[]) => Promise<unknown>;
   log?: (msg: string) => void;
 };
 
@@ -77,17 +79,44 @@ export async function syncLeague(league: LeagueRow, days: string[], deps: SyncDe
   return { league: league.id, games: games.length, failed };
 }
 
+/**
+ * Stores every team in a league, so teams can be searched for and starred even when the
+ * league has no games in the sync window (the off-season).
+ */
+export async function syncTeams(league: LeagueRow, deps: SyncDeps) {
+  if (!deps.ingestTeams) return { league: league.id, teams: 0, failed: 0 };
+  try {
+    // College lists are long; the scoreboard's groups filter does not apply here.
+    const body = await deps.fetchJson(`${BASE}/${league.espn_path}/teams?limit=1000`);
+    const teams = normalizeTeams(league, body);
+    if (teams.length) await deps.ingestTeams(teams);
+    return { league: league.id, teams: teams.length, failed: 0 };
+  } catch (err) {
+    deps.log?.(`${league.id} teams: ${(err as Error).message}`);
+    return { league: league.id, teams: 0, failed: 1 };
+  }
+}
+
 export async function runSync(
-  mode: 'schedule' | 'live',
+  mode: 'schedule' | 'live' | 'teams',
   leagues: LeagueRow[],
   liveLeagueIds: string[],
   deps: SyncDeps,
   now = new Date(),
 ) {
+  if (mode === 'teams') {
+    const out = [];
+    for (const league of leagues) out.push(await syncTeams(league, deps));
+    return out;
+  }
   const offsets = mode === 'live' ? [-1, 0] : Array.from({ length: 17 }, (_, i) => i - 2);
   const days = offsets.map((o) => easternDay(o, now));
   const targets = mode === 'live' ? leagues.filter((l) => liveLeagueIds.includes(l.id)) : leagues;
   const results = [];
-  for (const league of targets) results.push(await syncLeague(league, days, deps));
+  for (const league of targets) {
+    const r = await syncLeague(league, days, deps);
+    // Schedule runs also refresh each league's team list (one request per league).
+    results.push(mode === 'schedule' ? { ...r, teams: (await syncTeams(league, deps)).teams } : r);
+  }
   return results;
 }
