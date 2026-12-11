@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import GoogleButton from '../components/GoogleButton';
 import { siteUrl, supabase } from '../lib/supabase';
 
 export default function SignIn({ invited }: { invited: boolean }) {
@@ -17,12 +18,6 @@ export default function SignIn({ invited }: { invited: boolean }) {
     else setSent(true);
   }
 
-  async function google() {
-    setError(null);
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: siteUrl() } });
-    if (error) setError(error.message);
-  }
-
   return (
     <div className="center">
       <div className="card pad narrow signin">
@@ -37,7 +32,7 @@ export default function SignIn({ invited }: { invited: boolean }) {
           <p className="notice" role="status">Check {email} for a sign-in link. You can close this tab.</p>
         ) : (
           <>
-            <button className="btn primary wide" onClick={google}>Continue with Google</button>
+            <GoogleButton onError={setError} />
             <div className="or"><span>or</span></div>
             <form onSubmit={sendLink} className="stack">
               <label htmlFor="email">Email</label>

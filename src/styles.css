@@ -193,3 +193,5 @@ label { font-weight: 600; font-size: 0.9rem; }
 .confirm .row { flex-wrap: wrap; }
 ul.plain { margin: 0; padding-left: 1.1rem; color: var(--muted); display: flex; flex-direction: column; gap: 0.35rem; }
 section.card { gap: 0.5rem !important; }
+
+.google-holder { display: flex; justify-content: center; min-height: var(--tap); color-scheme: light; }
