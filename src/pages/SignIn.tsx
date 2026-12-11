@@ -4,9 +4,10 @@ import PhoneCode from '../components/PhoneCode';
 import { usePhoneEnabled } from '../lib/phone';
 import { siteUrl, supabase } from '../lib/supabase';
 
+// Ways in, in order: phone (when the project can send texts), email link, Google.
 export default function SignIn({ invited }: { invited: boolean }) {
   const phoneEnabled = usePhoneEnabled();
-  const [method, setMethod] = useState<'email' | 'phone'>('email');
+  const [codeWaiting, setCodeWaiting] = useState(false);
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -20,11 +21,6 @@ export default function SignIn({ invited }: { invited: boolean }) {
     setBusy(false);
     if (error) setError(error.message);
     else setSent(true);
-  }
-
-  function switchTo(next: 'email' | 'phone') {
-    setError(null);
-    setMethod(next);
   }
 
   return (
@@ -41,22 +37,20 @@ export default function SignIn({ invited }: { invited: boolean }) {
           <p className="notice" role="status">Check {email} for a sign-in link. You can close this tab.</p>
         ) : (
           <>
-            <GoogleButton onError={setError} />
-            <div className="or"><span>or</span></div>
-            {method === 'phone' && phoneEnabled ? (
-              <PhoneCode mode="signin" />
-            ) : (
-              <form onSubmit={sendLink} className="stack">
-                <label htmlFor="email">Email</label>
-                <input id="email" type="email" required autoComplete="email" placeholder="you@example.com"
-                  value={email} onChange={(e) => setEmail(e.target.value)} />
-                <button className="btn wide" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
-              </form>
-            )}
-            {phoneEnabled && (
-              <button type="button" className="btn quiet wide" onClick={() => switchTo(method === 'phone' ? 'email' : 'phone')}>
-                {method === 'phone' ? 'Use email instead' : 'Use a phone number instead'}
-              </button>
+            {phoneEnabled && <PhoneCode mode="signin" onWaiting={setCodeWaiting} />}
+            {/* While a texted code is being typed in, the other ways in would only distract. */}
+            {!(phoneEnabled && codeWaiting) && (
+              <>
+                {phoneEnabled && <div className="or"><span>or</span></div>}
+                <form onSubmit={sendLink} className="stack">
+                  <label htmlFor="email">Email</label>
+                  <input id="email" type="email" required autoComplete="email" placeholder="you@example.com"
+                    value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <button className="btn wide" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
+                </form>
+                <div className="or"><span>or</span></div>
+                <GoogleButton onError={setError} />
+              </>
             )}
           </>
         )}

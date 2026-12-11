@@ -82,6 +82,9 @@ Three parts, and the split between them is what enforces the spoiler rules:
      Phone sign-in by texted code (`components/PhoneCode.tsx`, `lib/phone.ts`) shows only when the
      project's public auth settings report phone as enabled; the hosted project uses Twilio Verify.
      Phone-only users are asked for a display name once (`pages/NameYourself.tsx`).
+     The sign-in page lists phone, email, Google in that order. The You screen's "Ways to sign in"
+     (`components/SignInMethods.tsx`) lets one account add all three; connecting Google needs
+     "manual linking" enabled in the project's auth settings (it is, on the hosted project).
    - Vite `base` is `/spoiler-warning/`.
 
 ## ESPN feed gotchas

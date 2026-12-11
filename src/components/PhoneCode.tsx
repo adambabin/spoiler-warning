@@ -10,11 +10,14 @@ type Props = {
   mode: 'signin' | 'attach';
   /** Called once the code has been accepted. */
   onDone?: () => void;
+  /** Told whether a code has been sent and is waiting to be typed in. */
+  onWaiting?: (waiting: boolean) => void;
 };
 
-export default function PhoneCode({ mode, onDone }: Props) {
+export default function PhoneCode({ mode, onDone, onWaiting }: Props) {
   const [typed, setTyped] = useState('');
-  const [phone, setPhone] = useState<string | null>(null); // set once a code has been sent
+  const [phone, setPhoneState] = useState<string | null>(null); // set once a code has been sent
+  const setPhone = (next: string | null) => { setPhoneState(next); onWaiting?.(next !== null); };
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [resent, setResent] = useState(false);
@@ -68,7 +71,7 @@ export default function PhoneCode({ mode, onDone }: Props) {
         <label htmlFor="phone">Phone number</label>
         <input id="phone" type="tel" required autoComplete="tel" inputMode="tel" placeholder="(555) 123-4567"
           value={typed} onChange={(e) => setTyped(e.target.value)} />
-        <button className="btn wide" disabled={busy}>{busy ? 'Sending…' : 'Text me a code'}</button>
+        <button className={mode === 'signin' ? 'btn primary wide' : 'btn wide'} disabled={busy}>{busy ? 'Sending…' : 'Text me a code'}</button>
         <p className="muted small">We’ll text a 6-digit code. Message and data rates may apply.</p>
         {error && <p className="error" role="alert">{error}</p>}
       </form>
@@ -101,5 +104,7 @@ function friendly(message: string): string {
   if (m.includes('expired') || m.includes('invalid')) return 'That code is wrong or has expired. Check it, or send a new one.';
   if (m.includes('rate limit') || m.includes('security purposes')) return 'Too many tries. Wait a minute, then try again.';
   if (m.includes('already') && m.includes('registered')) return 'That number already belongs to another account.';
+  // Anything the text-message provider says is about our setup, not something the person can fix.
+  if (m.includes('provider')) return 'We couldn’t send a text to that number right now. Please try again later, or sign in another way.';
   return message;
 }
