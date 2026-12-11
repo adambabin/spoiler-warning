@@ -79,6 +79,9 @@ Three parts, and the split between them is what enforces the spoiler rules:
    - `src/lib/api.ts` is the only place that talks to Supabase; pages go through it.
    - `src/lib/session.tsx` owns auth state. Sign-in is Google's own button
      (`components/GoogleButton.tsx`, ID token + nonce, falls back to redirect OAuth) or an email link.
+     Phone sign-in by texted code (`components/PhoneCode.tsx`, `lib/phone.ts`) shows only when the
+     project's public auth settings report phone as enabled; the hosted project uses Twilio Verify.
+     Phone-only users are asked for a display name once (`pages/NameYourself.tsx`).
    - Vite `base` is `/spoiler-warning/`.
 
 ## ESPN feed gotchas
@@ -131,6 +134,6 @@ In it as of this writing:
 
 - Security cleanup: delete the Supabase secret key named "claude" and reset the database
   password; rotate the Brevo SMTP key; revoke the Supabase access token once backend changes are done.
-- Features: push notifications, phone sign-in, friend groups, mobile app via Capacitor.
+- Features: push notifications, friend groups, mobile app via Capacitor.
 - Checks: realtime on the live site; "if necessary" games in the first real playoffs; split the
   schedule sync per league if free-tier limits are hit.

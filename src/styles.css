@@ -122,6 +122,7 @@ label { font-weight: 600; font-size: 0.9rem; }
 .signin { text-align: center; display: flex; flex-direction: column; gap: 0.75rem; align-items: stretch; }
 .signin img { margin: 0 auto; }
 .signin form { text-align: left; }
+input.code { font-size: 1.3rem; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
 .or { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); font-size: 0.85rem; }
 .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
