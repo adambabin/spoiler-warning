@@ -256,11 +256,19 @@ create policy "update own alerts" on public.alerts for update to authenticated
 create policy "read own reveals" on public.reveals for select to authenticated
   using (user_id = (select auth.uid()));
 
+-- Explicit grants, so nothing depends on a project's default privileges.
+grant select on public.leagues, public.teams, public.events, public.friendships, public.invites,
+  public.reveals to authenticated;
+grant select, update on public.profiles, public.alerts to authenticated;
+grant select, insert, update, delete on public.watch_status, public.stars to authenticated;
+grant all on all tables in schema public to service_role;
+
 revoke all on all tables in schema public from anon;
 revoke insert, update, delete on public.leagues, public.teams, public.events, public.games,
   public.friendships, public.invites, public.alerts, public.reveals from authenticated;
 revoke select on public.games from authenticated;
 revoke insert, delete on public.profiles from authenticated;
+revoke truncate, references, trigger on all tables in schema public from authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Triggers

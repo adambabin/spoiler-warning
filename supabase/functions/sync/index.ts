@@ -3,17 +3,18 @@
 //   POST /functions/v1/sync?mode=schedule   every few hours: 2 days back, 14 ahead
 //   POST /functions/v1/sync?mode=live       every minute: only leagues with a game on
 //
-// Callers must send the service-role key as a bearer token (the scheduled job does).
+// Callers must send the SYNC_SECRET function secret in an x-sync-secret header (the
+// scheduled job does). The function is deployed without gateway JWT checks.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { runSync, type LeagueRow } from './core.ts';
 
 const url = Deno.env.get('SUPABASE_URL')!;
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const syncSecret = Deno.env.get('SYNC_SECRET') ?? '';
 
 Deno.serve(async (req) => {
-  const auth = req.headers.get('authorization') ?? '';
-  if (auth !== `Bearer ${serviceKey}`) {
+  if (!syncSecret || req.headers.get('x-sync-secret') !== syncSecret) {
     return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401 });
   }
   const mode = new URL(req.url).searchParams.get('mode') === 'live' ? 'live' : 'schedule';
@@ -32,7 +33,10 @@ Deno.serve(async (req) => {
   const logs: string[] = [];
   const results = await runSync(mode, leagues as LeagueRow[], live, {
     fetchJson: async (u) => {
-      const r = await fetch(u, { headers: { accept: 'application/json' } });
+      // ESPN answers 403 to requests with no recognisable user agent.
+      const r = await fetch(u, {
+        headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; SpoilerWarning/0.1)' },
+      });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return await r.json();
     },
