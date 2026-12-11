@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import PhoneCode from '../components/PhoneCode';
+import SignInMethods from '../components/SignInMethods';
 import { useProfile, useRename } from '../lib/api';
-import { formatPhone, usePhoneEnabled } from '../lib/phone';
 import { useSession, useUserId } from '../lib/session';
 import { supabase } from '../lib/supabase';
 
@@ -18,10 +17,6 @@ function YouForm({ userId, initialName }: { userId: string; initialName: string 
   const rename = useRename(userId);
   const [name, setName] = useState(initialName);
   const [saved, setSaved] = useState(false);
-  const phoneEnabled = usePhoneEnabled();
-  const [addingPhone, setAddingPhone] = useState(false);
-  const email = session?.user.email;
-  const phone = session?.user.phone;
 
   function save(e: FormEvent) {
     e.preventDefault();
@@ -41,26 +36,9 @@ function YouForm({ userId, initialName }: { userId: string; initialName: string 
             <button className="btn primary" disabled={rename.isPending}>{saved ? 'Saved' : 'Save'}</button>
           </div>
         </form>
-        <p className="muted small">
-          Signed in as {[email, phone && formatPhone(phone)].filter(Boolean).join(' · ')}
-        </p>
         <button className="btn" onClick={() => supabase.auth.signOut()}>Sign out</button>
       </section>
-      {phoneEnabled && !phone && (
-        <section className="card pad">
-          <h2>Sign in by text message</h2>
-          {addingPhone ? (
-            <PhoneCode mode="attach" onDone={() => setAddingPhone(false)} />
-          ) : (
-            <>
-              <p className="muted small">
-                Add your phone number to sign in to this same account with a texted code. Friends never see it.
-              </p>
-              <button className="btn" onClick={() => setAddingPhone(true)}>Add a phone number</button>
-            </>
-          )}
-        </section>
-      )}
+      {session && <SignInMethods user={session.user} />}
       <section className="card pad">
         <h2>How spoilers are kept out</h2>
         <ul className="plain">

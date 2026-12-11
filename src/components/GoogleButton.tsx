@@ -7,6 +7,9 @@ import { siteUrl, supabase } from '../lib/supabase';
 //
 // If Google's script can't load (blocked, offline) or no client ID is configured, we fall
 // back to the redirect flow so sign-in still works.
+//
+// With `link`, the Google account is added to the account that is already signed in
+// instead of signing in.
 
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined;
 const SCRIPT = 'https://accounts.google.com/gsi/client';
@@ -45,7 +48,9 @@ async function makeNonce(): Promise<{ raw: string; hashed: string }> {
   return { raw, hashed };
 }
 
-export default function GoogleButton({ onError }: { onError: (message: string) => void }) {
+type Props = { onError: (message: string) => void; link?: boolean; onDone?: () => void };
+
+export default function GoogleButton({ onError, link = false, onDone }: Props) {
   const holder = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<'loading' | 'google' | 'fallback'>(CLIENT_ID ? 'loading' : 'fallback');
 
@@ -63,12 +68,12 @@ export default function GoogleButton({ onError }: { onError: (message: string) =
           nonce: nonce.hashed,
           callback: async (res: { credential?: string }) => {
             if (!res.credential) return onError('Google did not return a sign-in. Please try again.');
-            const { error } = await supabase.auth.signInWithIdToken({
-              provider: 'google',
-              token: res.credential,
-              nonce: nonce.raw,
-            });
+            const credentials = { provider: 'google', token: res.credential, nonce: nonce.raw };
+            const { error } = link
+              ? await supabase.auth.linkIdentity(credentials)
+              : await supabase.auth.signInWithIdToken(credentials);
             if (error) onError(error.message);
+            else onDone?.();
           },
         });
         const width = Math.min(400, Math.max(200, Math.floor(holder.current.getBoundingClientRect().width)));
@@ -90,7 +95,8 @@ export default function GoogleButton({ onError }: { onError: (message: string) =
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function redirect() {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: siteUrl() } });
+    const request = { provider: 'google' as const, options: { redirectTo: siteUrl() } };
+    const { error } = link ? await supabase.auth.linkIdentity(request) : await supabase.auth.signInWithOAuth(request);
     if (error) onError(error.message);
   }
 
@@ -98,7 +104,7 @@ export default function GoogleButton({ onError }: { onError: (message: string) =
     <>
       <div ref={holder} className="google-holder" hidden={mode !== 'google'} />
       {mode === 'loading' && <div className="btn wide" aria-hidden="true">&nbsp;</div>}
-      {mode === 'fallback' && <button className="btn primary wide" onClick={redirect}>Continue with Google</button>}
+      {mode === 'fallback' && <button className="btn wide" onClick={redirect}>Continue with Google</button>}
     </>
   );
 }

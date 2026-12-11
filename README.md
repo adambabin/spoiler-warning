@@ -28,6 +28,8 @@ The live project is already set up this way; these steps are for a fresh Supabas
    - Providers: enable Google (needs an OAuth client ID and secret from Google Cloud).
    - Email sign-in links work out of the box, but Supabase's built-in mailer only sends a few
      emails per hour. Add your own SMTP provider before inviting many people.
+   - Turn on "Allow manual linking" (Authentication → Sign In / Providers) so people can
+     connect Google to an existing account from the You screen.
    - Phone sign-in (optional): under Providers → Phone, turn it on and connect an SMS provider
      such as Twilio. The site asks Supabase whether this is on, so the "Use a phone number"
      option and the "Add a phone number" card on the You screen appear by themselves; no
