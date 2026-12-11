@@ -171,6 +171,7 @@ export function normalizeEvent(league: League, e: any): GameOut | null {
         label = safe!.replace(/^NBA Cup\s*(-\s*)?/, '') || safe;
       } else if (league.id === 'cfb') {
         eventName = safe?.startsWith('College Football Playoff') ? 'College Football Playoff' : null;
+        if (eventName) label = safe!.slice(eventName.length).trim() || safe;
       } else if (league.id === 'mbb') {
         const i = safe ? safe.indexOf(' - ') : -1;
         eventName = safe && i > 0 ? safe.slice(0, i) : null;

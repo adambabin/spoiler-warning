@@ -1,0 +1,11 @@
+{
+  "name": "Spoiler Warning",
+  "short_name": "Spoilers",
+  "description": "Tell friends how you're watching the game, and when it's safe to text you.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#101418",
+  "theme_color": "#101418",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -153,6 +153,7 @@ describe('rounds and series', () => {
     expect(rounds('cfb_20270101.json')).toBe(50);
     expect(rounds('cfb_20270114.json')).toBe(60);
     expect(rounds('cfb_20270125.json')).toBe(70);
+    expect(find('cfb_20261219.json').title).toBe('First Round Game');
     const bowl = find('cfb_20261231.json');
     expect(bowl.round).toBeNull();
     expect(bowl.event).toBeNull();

@@ -11,7 +11,7 @@
     "jsx": "react-jsx",
     "strict": true,
     "skipLibCheck": true,
-    "types": ["vite/client"]
+    "types": ["vite/client", "node"]
   },
   "include": ["src", "tests", "supabase/functions/sync/normalize.ts", "supabase/functions/sync/core.ts", "scripts"]
 }
