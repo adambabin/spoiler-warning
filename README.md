@@ -62,8 +62,8 @@ psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rules.sql   # spoiler-rule t
 - Tested locally against Postgres, Supabase's auth server and a REST API with real ESPN data:
   sanitizer tests, spoiler-rule tests and a two-user browser run.
 - Confirmed on the hosted project: schema, permissions, the deployed sync function (first import
-  and the once-a-minute live poll).
-- Not yet exercised: Google sign-in, realtime updates in the browser, and the Pages deploy.
+  and the once-a-minute live poll), the Pages deploy, Google sign-in and the sign-in email.
+- Not yet exercised: realtime updates in the browser on the live site.
 - Phone sign-in: tested in a browser against a simulated sign-in service (send, wrong code,
-  resend, first-time name prompt, adding a number to an existing account). Not yet tried with
-  real text messages, because no SMS provider is connected.
+  resend, first-time name prompt, adding a number to an existing account). Twilio Verify is
+  connected on the hosted project; not yet tried with a real text message.
