@@ -40,7 +40,6 @@ test('a texted code signs you in, and a first-time phone user is asked for a nam
   for (const u of data.users.filter((u) => u.phone === '15555550100')) await admin.auth.admin.deleteUser(u.id);
 
   await page.goto('./');
-  await page.getByRole('button', { name: 'Use a phone number instead' }).click();
   await page.getByLabel('Phone number').fill('(555) 555-0100');
   await page.getByRole('button', { name: 'Text me a code' }).click();
 
