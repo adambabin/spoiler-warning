@@ -56,7 +56,7 @@ check opens the live site to confirm it loads.
 | Unit tests | The feed sanitizer never lets a score or result through; the sync asks for the right days and never treats a failed fetch as "game removed"; dates, labels and the game card behave | `npm test` |
 | Type check and build | The site and the sync function still compile | `npm run build` |
 | Spoiler-rule tests | The database hides game state, later playoff rounds, and friends' statuses and alerts on hidden games | `npm run test:db` |
-| Browser tests | The real site against a real local backend: sign-in by email link, statuses, auto-finish and undo, invite links, live updates between two people, alerts, playoff hold-back and "peek ahead" | `npm run test:e2e` |
+| Browser tests | The real site against a real local backend: sign-in by email link and by texted code, statuses, auto-finish and undo, invite links, live updates between two people, alerts, playoff hold-back and "peek ahead" | `npm run test:e2e` |
 | Live-site check | After a deploy, the published site loads and offers sign-in | `npm run test:smoke` |
 
 `test:db` and `test:e2e` need the local backend, which needs Docker: `npm run db:start` (and
