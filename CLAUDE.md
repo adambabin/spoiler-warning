@@ -42,7 +42,7 @@ Three parts, and the split between them is what enforces the spoiler rules:
    - The function is deployed with JWT verification off and authenticates with an `x-sync-secret`
      header. pg_cron calls it every minute (live) and every four hours (schedule).
 
-2. **Database** — `supabase/migrations/20261210000000_init.sql` (everything is in this one file)
+2. **Database** — `supabase/migrations/` (nearly everything is in `20261210000000_init.sql`)
    - Game state (scheduled/live/final) lives in the `private` schema, which the API does not
      expose. Clients never read `games` directly; they call the `games_feed()` RPC, which returns
      state only for games the viewer has finished or skipped.
