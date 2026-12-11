@@ -13,7 +13,7 @@ when it's safe to text you. The app follows real schedules but never shows you a
 | Backend | Supabase: Postgres, auth, realtime, scheduled Edge Functions |
 | Sports data | ESPN's public (unofficial) scoreboard feed, fetched server-side only |
 | Leagues in v1 | NFL, NBA, NHL, MLB, college football, college basketball, soccer (Premier League, MLS, Champions League, World Cup/internationals) |
-| Sign-in | Google + emailed magic link. Phone/SMS added later |
+| Sign-in | Google + emailed magic link. Texted code by phone once an SMS provider is connected; existing accounts can add a number |
 | Friends | Mutual friends via invite link; friends see all your statuses |
 | Alerts | In-app only for v1 (live feed + badge). Web push and email later |
 | Spoiler level | Strict for everyone by default |
@@ -149,7 +149,7 @@ you've finished the game).
 7. **Spoiler hardening** — playoff hold-back rules and warnings, policy tests that prove no score or state can
    reach an unfinished viewer, end-to-end tests of the main flows.
 
-Later: web push, email alerts, phone sign-in and contact matching, groups, per-user spoiler
+Later: web push, email alerts, contact matching, groups, per-user spoiler
 level, Capacitor builds for iOS/Android, a paid licensed data source if this goes public.
 
 ## What I need from you

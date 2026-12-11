@@ -1,8 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import GoogleButton from '../components/GoogleButton';
+import PhoneCode from '../components/PhoneCode';
+import { usePhoneEnabled } from '../lib/phone';
 import { siteUrl, supabase } from '../lib/supabase';
 
 export default function SignIn({ invited }: { invited: boolean }) {
+  const phoneEnabled = usePhoneEnabled();
+  const [method, setMethod] = useState<'email' | 'phone'>('email');
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -16,6 +20,11 @@ export default function SignIn({ invited }: { invited: boolean }) {
     setBusy(false);
     if (error) setError(error.message);
     else setSent(true);
+  }
+
+  function switchTo(next: 'email' | 'phone') {
+    setError(null);
+    setMethod(next);
   }
 
   return (
@@ -34,12 +43,21 @@ export default function SignIn({ invited }: { invited: boolean }) {
           <>
             <GoogleButton onError={setError} />
             <div className="or"><span>or</span></div>
-            <form onSubmit={sendLink} className="stack">
-              <label htmlFor="email">Email</label>
-              <input id="email" type="email" required autoComplete="email" placeholder="you@example.com"
-                value={email} onChange={(e) => setEmail(e.target.value)} />
-              <button className="btn wide" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
-            </form>
+            {method === 'phone' && phoneEnabled ? (
+              <PhoneCode mode="signin" />
+            ) : (
+              <form onSubmit={sendLink} className="stack">
+                <label htmlFor="email">Email</label>
+                <input id="email" type="email" required autoComplete="email" placeholder="you@example.com"
+                  value={email} onChange={(e) => setEmail(e.target.value)} />
+                <button className="btn wide" disabled={busy}>{busy ? 'Sending…' : 'Email me a sign-in link'}</button>
+              </form>
+            )}
+            {phoneEnabled && (
+              <button type="button" className="btn quiet wide" onClick={() => switchTo(method === 'phone' ? 'email' : 'phone')}>
+                {method === 'phone' ? 'Use email instead' : 'Use a phone number instead'}
+              </button>
+            )}
           </>
         )}
         {error && <p className="error" role="alert">{error}</p>}

@@ -4,6 +4,7 @@ import { configured } from './lib/supabase';
 import { SessionProvider, useSession, useUserId } from './lib/session';
 import { useAlerts, useLiveUpdates } from './lib/api';
 import SignIn from './pages/SignIn';
+import NameYourself from './pages/NameYourself';
 import Games from './pages/Games';
 import TeamPage from './pages/TeamPage';
 import EventPage from './pages/EventPage';
@@ -37,6 +38,8 @@ function Gate() {
 
   if (loading) return <div className="center muted">Loading…</div>;
   if (!session) return <SignIn invited={Boolean(inviteMatch) || Boolean(localStorage.getItem(PENDING_INVITE))} />;
+  // Google and email give us a name to start from; a phone number doesn't, so ask once.
+  if (!session.user.email && !session.user.user_metadata?.named) return <NameYourself />;
   return <Shell />;
 }
 

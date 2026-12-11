@@ -28,6 +28,11 @@ The live project is already set up this way; these steps are for a fresh Supabas
    - Providers: enable Google (needs an OAuth client ID and secret from Google Cloud).
    - Email sign-in links work out of the box, but Supabase's built-in mailer only sends a few
      emails per hour. Add your own SMTP provider before inviting many people.
+   - Phone sign-in (optional): under Providers → Phone, turn it on and connect an SMS provider
+     such as Twilio. The site asks Supabase whether this is on, so the "Use a phone number"
+     option and the "Add a phone number" card on the You screen appear by themselves; no
+     redeploy. Every code sent costs money, so keep the SMS rate limit low and turn on CAPTCHA
+     protection (Authentication → Attack Protection) before sharing the site widely.
 4. **Site config.** Put the project URL and publishable key in `.env.production`. Both are public
    values; access is enforced by row-level security. Never commit a secret or service-role key.
 5. **GitHub Pages.** Repo Settings → Pages → Source: GitHub Actions. Pushes to `main` deploy.
@@ -59,3 +64,6 @@ psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rules.sql   # spoiler-rule t
 - Confirmed on the hosted project: schema, permissions, the deployed sync function (first import
   and the once-a-minute live poll).
 - Not yet exercised: Google sign-in, realtime updates in the browser, and the Pages deploy.
+- Phone sign-in: tested in a browser against a simulated sign-in service (send, wrong code,
+  resend, first-time name prompt, adding a number to an existing account). Not yet tried with
+  real text messages, because no SMS provider is connected.
