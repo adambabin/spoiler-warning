@@ -57,5 +57,5 @@ psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rules.sql   # spoiler-rule t
 - Tested locally against Postgres, Supabase's auth server and a REST API with real ESPN data:
   sanitizer tests, spoiler-rule tests and a two-user browser run.
 - Confirmed on the hosted project: schema, permissions, the deployed sync function (first import
-  and the once-a-minute live poll).
-- Not yet exercised: Google sign-in, realtime updates in the browser, and the Pages deploy.
+  and the once-a-minute live poll), the Pages deploy, Google sign-in and the sign-in email.
+- Not yet exercised: realtime updates in the browser on the live site.
