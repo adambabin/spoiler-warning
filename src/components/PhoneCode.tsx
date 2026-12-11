@@ -101,5 +101,7 @@ function friendly(message: string): string {
   if (m.includes('expired') || m.includes('invalid')) return 'That code is wrong or has expired. Check it, or send a new one.';
   if (m.includes('rate limit') || m.includes('security purposes')) return 'Too many tries. Wait a minute, then try again.';
   if (m.includes('already') && m.includes('registered')) return 'That number already belongs to another account.';
+  // Anything the text-message provider says is about our setup, not something the person can fix.
+  if (m.includes('provider')) return 'We couldn’t send a text to that number right now. Please try again later, or sign in another way.';
   return message;
 }
