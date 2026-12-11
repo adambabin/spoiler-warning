@@ -36,11 +36,38 @@ The live project is already set up this way; these steps are for a fresh Supabas
 
 ```sh
 npm install
-cp .env.example .env.local     # point at your project, or at `npx supabase start`
+cp .env.example .env.local     # point at your project, or at `npm run db:start`
 npm run dev                    # http://localhost:5173/spoiler-warning/
-npm test                       # feed sanitizer tests, run against real ESPN samples
-psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rules.sql   # spoiler-rule tests
 ```
+
+## Tests and checks
+
+Every push to a branch runs all of these on GitHub (the **Checks** workflow). A push to `main`
+runs them again first, and the site is only published if they pass. After publishing, a last
+check opens the live site to confirm it loads.
+
+| Check | What it protects | Run it yourself |
+|---|---|---|
+| Unit tests | The feed sanitizer never lets a score or result through; the sync asks for the right days and never treats a failed fetch as "game removed"; dates, labels and the game card behave | `npm test` |
+| Type check and build | The site and the sync function still compile | `npm run build` |
+| Spoiler-rule tests | The database hides game state, later playoff rounds, and friends' statuses and alerts on hidden games | `npm run test:db` |
+| Browser tests | The real site against a real local backend: sign-in by email link, statuses, auto-finish and undo, invite links, live updates between two people, alerts, playoff hold-back and "peek ahead" | `npm run test:e2e` |
+| Live-site check | After a deploy, the published site loads and offers sign-in | `npm run test:smoke` |
+
+`test:db` and `test:e2e` need the local backend, which needs Docker: `npm run db:start` (and
+`npm run db:stop` when done). The browser tests create their own users and games, and refuse to
+run against anything but that local backend. `npm run test:all` runs everything except the
+live-site check.
+
+When you change something:
+
+- **New feature or fix:** add or extend a test for it in the same change. A bug that got through
+  gets a test that would have caught it.
+- **Anything that decides what a viewer can see:** add a case to `supabase/tests/rules.sql`, and
+  to `e2e/` if it shows on screen.
+- **A new field in the games feed:** `e2e/contract.spec.ts` lists the approved fields and fails
+  until the new one is added there on purpose.
+- **A new ESPN label or shape:** add a real sample to `tests/fixtures/espn-samples.json` first.
 
 ## Where the spoiler rules live
 

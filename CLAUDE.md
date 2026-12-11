@@ -17,16 +17,35 @@ game or a future game's outcome. When unsure whether something leaks a result, h
 ```sh
 npm run dev                 # http://localhost:5173/spoiler-warning/
 npm run build               # tsc --noEmit, then vite build (this is the type check; there is no linter)
-npm test                    # vitest: feed sanitizer tests against real ESPN samples
+npm test                    # vitest: sanitizer (real ESPN samples), sync core, formatting, GameCard
 npx vitest run tests/normalize.test.ts -t "part of a test name"   # one test
+npm run db:start            # local Supabase in Docker, all migrations applied (db:stop to end)
+npm run test:db             # spoiler-rule tests, supabase/tests/rules.sql (one transaction, rolled back)
+npm run test:e2e            # Playwright: production build + local Supabase; e2e/*.spec.ts
+npx playwright test spoilers -g "part of a test name"             # one browser test
+npm run test:all            # unit, build, db, e2e
+npm run test:smoke          # read-only check of the deployed site (SMOKE_URL overrides the address)
 npm run sync -- schedule [league ...]    # run the sync locally against the DB in .env.local
 npm run sync -- live
-psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/rules.sql     # spoiler-rule tests (runs in a transaction, rolls back)
 ```
 
-`rules.sql` prints one `ok` line per assertion; any `FAILED` or `ERROR` is a failure. It needs a
-Postgres with the migration applied (`npm run db:start` needs Docker; a plain Postgres 16 with the
-Supabase roles created also works).
+`test:db` exits non-zero on the first failed assertion. It and `test:e2e` need the local stack
+(`db:start`; in a cloud session start the Docker daemon first with `dockerd &`). To run
+`rules.sql` elsewhere, set `DB_URL`.
+
+## Testing rules
+
+- Every change ships with a test: unit (`tests/`) for pure logic, `rules.sql` for anything that
+  decides what a viewer can see, `e2e/` for behaviour on screen. A bug fix starts with a test that
+  fails without the fix.
+- `e2e/helpers.ts` has the building blocks (`newUser`, `openAs`, `game`, `ingest`, `befriend`,
+  `watchFeed`). Tests make their own users and uniquely named games, so they run in parallel and
+  need no cleanup. `e2e/stack.ts` refuses any backend that is not localhost; keep it that way.
+- `e2e/contract.spec.ts` whitelists the fields `games_feed()` may return. Extending the list is a
+  spoiler decision, not a formality.
+- CI (`.github/workflows/ci.yml`) runs everything on each branch push and, via `deploy.yml`,
+  before publishing from `main`; `deploy.yml` then smoke-checks the live site. Do not weaken or
+  skip a failing check to get a deploy through.
 
 ## Architecture
 
@@ -95,7 +114,7 @@ football, men's college basketball, EPL, MLS, Champions League and World Cup; Go
 sign-in; statuses, auto-finish with undo, stars (follow only), invite-link friends, in-app alerts,
 playoff hold-back with a deliberate "peek ahead" action.
 
-Verified: sanitizer tests, `rules.sql` and a two-user browser run locally; schema, permissions,
+Verified: unit tests, `rules.sql` and multi-user browser tests (including realtime) locally and in CI; schema, permissions,
 sync and cron on the hosted project; Pages deploy; real Google sign-in; branded sign-in email.
 Not yet verified: realtime updates on the live site; `rules.sql` against the hosted database;
 "if necessary" handling during a real playoff series.

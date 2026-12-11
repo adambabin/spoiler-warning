@@ -1,0 +1,62 @@
+name: Checks
+
+# Runs on every push to a branch, and again (called from deploy.yml) before anything is
+# published from main. A failure here stops the deploy.
+on:
+  push:
+    branches-ignore: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  unit:
+    name: Unit tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build   # also the type check
+      - uses: denoland/setup-deno@v2
+      - name: Type-check the sync function as Supabase will run it
+        run: deno check supabase/functions/sync/index.ts
+
+  backend:
+    name: Spoiler rules and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start a local Supabase (applies every migration from scratch)
+        run: npm run db:start
+      - name: Spoiler-rule tests (database)
+        run: npm run test:db
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests against the local backend
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
